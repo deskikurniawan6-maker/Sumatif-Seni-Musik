@@ -17,12 +17,12 @@ export const SCHOOL_CONFIG = {
 } as const;
 
 export const STORAGE_KEYS = {
-  QUESTIONS: 'sdn2_loloan_timur_seni_musik_questions_v1',
+  QUESTIONS: 'sdn2_loloan_timur_seni_musik_questions_v2',
   RESULTS: 'sdn2_loloan_timur_seni_musik_results_v1',
   ALLOW_REVIEW: 'sdn2_loloan_timur_seni_musik_allow_review_v1',
   STRICT_MODE: 'sdn2_loloan_timur_seni_musik_strict_mode_v1',
   GAS_URL: 'sdn2_loloan_timur_seni_musik_gas_url_v1',
-  ACTIVE_EXAM: 'sdn2_loloan_timur_seni_musik_active_exam_v1',
+  ACTIVE_EXAM: 'sdn2_loloan_timur_seni_musik_active_exam_v2',
 } as const;
 
 export const GAS_SCRIPT_TEMPLATE = `function doPost(e) {

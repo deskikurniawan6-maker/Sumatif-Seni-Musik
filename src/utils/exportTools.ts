@@ -230,7 +230,7 @@ export async function downloadQuestionPaperPdf(questions: Question[], includeKey
       const compactLyric = match ? match[1].trim() : rawText;
       const promptText = includeKeys
         ? `${num}. ${rawText}`
-        : `${num}. ${compactLyric.replace(/\.\.\.\.\.\.\.\./g, '....................')}`;
+        : `${num}. ${compactLyric.replace(/\.{4,}/g, '....................')}`;
 
       const lines = doc.splitTextToSize(promptText, maxWidth);
       const hasOptions = Boolean(q.options && q.options.length > 0);

@@ -412,7 +412,7 @@ export function ExamWorkspace({
                     const isFlagged = flagged.includes(q.id);
                     const isActive = activeQuestionId === q.id;
                     const displayLine = formatLyricDisplay(q.text);
-                    const parts = displayLine.split('........');
+                    const parts = displayLine.split(/\.{4,}/);
 
                     return (
                       <div
