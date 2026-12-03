@@ -312,15 +312,15 @@ export function HomeView({
             </p>
           </div>
           <div className="space-y-1.5">
-            <h3 className="text-sm font-bold text-slate-900">02. Kerjakan Bertahap</h3>
+            <h3 className="text-sm font-bold text-slate-900">02. Kerjakan per Halaman</h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Gunakan panel nomor di sisi kanan untuk berpindah antar soal atau menandai soal yang ragu-ragu.
+              Halaman 1 berisi seluruh soal Indonesia Raya (20 soal) dan Halaman 2 berisi seluruh soal Hymne Guru (10 soal).
             </p>
           </div>
           <div className="space-y-1.5">
             <h3 className="text-sm font-bold text-slate-900">03. Ketik Pelengkap Lirik</h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Ketik kata yang tepat untuk melengkapi bagian rumpang (........). Tekan Enter untuk lanjut ke soal berikutnya.
+              Ketik kata yang tepat langsung pada kolom rumpang tiap baris lirik. Tekan Enter untuk pindah ke nomor berikutnya.
             </p>
           </div>
           <div className="space-y-1.5">

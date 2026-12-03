@@ -173,74 +173,124 @@ export async function downloadQuestionPaperPdf(questions: Question[], includeKey
     `Kelas ${SCHOOL_CONFIG.KELAS} · Jumlah Soal: ${questions.length} Melengkapi Lirik · Alokasi Waktu: ${SCHOOL_CONFIG.DURASI_MENIT} Menit`
   );
 
-  let y = 44;
   const pageHeight = doc.internal.pageSize.getHeight();
   const maxWidth = 180;
 
-  for (let i = 0; i < questions.length; i += 1) {
-    const q = questions[i];
-    const cleanText = q.text.replace(/\s+/g, ' ').trim();
-    const lines = doc.splitTextToSize(`${i + 1}. ${cleanText}`, maxWidth);
-    const hasOptions = Boolean(q.options && q.options.length > 0);
-    const neededHeight =
-      lines.length * 4.8 + (q.imageSvg ? 34 : 0) + (hasOptions ? 18 : 8) + (includeKeys ? 14 : 0);
+  const groups: Array<{ title: string; items: Array<{ q: Question; num: number }> }> = [];
+  const irItems = questions
+    .map((q, idx) => ({ q, num: idx + 1 }))
+    .filter((item) => item.q.elemen === 'Indonesia Raya');
+  const hgItems = questions
+    .map((q, idx) => ({ q, num: idx + 1 }))
+    .filter((item) => item.q.elemen === 'Hymne Guru');
 
-    if (y + neededHeight > pageHeight - 16) {
+  if (irItems.length > 0) {
+    groups.push({
+      title: `BAGIAN I: LAGU INDONESIA RAYA 3 STANZA (SOAL 1 – ${irItems.length})`,
+      items: irItems,
+    });
+  }
+  if (hgItems.length > 0) {
+    groups.push({
+      title: `BAGIAN II: LAGU HYMNE GURU (SOAL ${irItems.length + 1} – ${questions.length})`,
+      items: hgItems,
+    });
+  }
+
+  for (let gIdx = 0; gIdx < groups.length; gIdx += 1) {
+    const group = groups[gIdx];
+    let y = 43;
+    if (gIdx > 0) {
       doc.addPage();
       y = 18;
     }
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.5);
-    doc.setTextColor(15, 23, 42);
-    doc.text(lines, 15, y);
-    y += lines.length * 4.6 + 1.5;
+    doc.setFontSize(10);
+    doc.setTextColor(30, 64, 175);
+    doc.text(group.title, 15, y);
+    y += 6;
 
-    if (q.imageSvg) {
-      const pngData = await svgToPngDataUrl(q.imageSvg);
-      if (pngData) {
-        doc.addImage(pngData, 'PNG', 18, y, 108, 29.7);
-        y += 32;
+    let lastTopic = '';
+    for (const { q, num } of group.items) {
+      if (q.topic !== lastTopic) {
+        if (!includeKeys && lastTopic !== '') {
+          y += 1.5;
+        }
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text(q.topic.toUpperCase(), 15, y);
+        y += 4.5;
+        lastTopic = q.topic;
       }
-    }
 
-    if (hasOptions && q.options) {
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9);
-      doc.setTextColor(51, 65, 85);
+      const rawText = q.text.replace(/\s+/g, ' ').trim();
+      const match = rawText.match(/berikut:\s*(.+)$/i);
+      const compactLyric = match ? match[1].trim() : rawText;
+      const promptText = includeKeys
+        ? `${num}. ${rawText}`
+        : `${num}. ${compactLyric.replace(/\.\.\.\.\.\.\.\./g, '....................')}`;
 
-      const optA = `A. ${q.options[0]?.text ?? ''}`;
-      const optB = `B. ${q.options[1]?.text ?? ''}`;
-      const optC = `C. ${q.options[2]?.text ?? ''}`;
-      const optD = `D. ${q.options[3]?.text ?? ''}`;
+      const lines = doc.splitTextToSize(promptText, maxWidth);
+      const hasOptions = Boolean(q.options && q.options.length > 0);
+      const neededHeight =
+        lines.length * (includeKeys ? 4.5 : 4.2) +
+        (q.imageSvg ? 34 : 0) +
+        (hasOptions ? 18 : 0) +
+        (includeKeys ? 11 : 1.5);
 
-      doc.text(optA, 20, y);
-      doc.text(optB, 110, y);
-      y += 4.8;
-      doc.text(optC, 20, y);
-      doc.text(optD, 110, y);
-      y += 5.5;
-    } else if (!includeKeys) {
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.8);
-      doc.setTextColor(71, 85, 105);
-      doc.text('Jawaban: ............................................................', 20, y);
-      y += 6.2;
-    }
+      if (y + neededHeight > pageHeight - 10) {
+        doc.addPage();
+        y = 18;
+      }
 
-    if (includeKeys) {
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8.5);
-      doc.setTextColor(4, 120, 87);
-      doc.text(`Kunci: ${q.correctAnswer}`, 20, y);
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(71, 85, 105);
-      const expLines = doc.splitTextToSize(`Pembahasan: ${q.explanation}`, maxWidth - 10);
-      y += 4.2;
-      doc.text(expLines, 20, y);
-      y += expLines.length * 4.1 + 3;
-    } else {
-      y += 1.5;
+      doc.setFont('helvetica', includeKeys ? 'bold' : 'normal');
+      doc.setFontSize(includeKeys ? 9 : 8.8);
+      doc.setTextColor(15, 23, 42);
+      doc.text(lines, 15, y);
+      y += lines.length * (includeKeys ? 4.4 : 4.1) + 1.2;
+
+      if (q.imageSvg) {
+        const pngData = await svgToPngDataUrl(q.imageSvg);
+        if (pngData) {
+          doc.addImage(pngData, 'PNG', 18, y, 108, 29.7);
+          y += 32;
+        }
+      }
+
+      if (hasOptions && q.options) {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(51, 65, 85);
+
+        const optA = `A. ${q.options[0]?.text ?? ''}`;
+        const optB = `B. ${q.options[1]?.text ?? ''}`;
+        const optC = `C. ${q.options[2]?.text ?? ''}`;
+        const optD = `D. ${q.options[3]?.text ?? ''}`;
+
+        doc.text(optA, 20, y);
+        doc.text(optB, 110, y);
+        y += 4.8;
+        doc.text(optC, 20, y);
+        doc.text(optD, 110, y);
+        y += 5.5;
+      }
+
+      if (includeKeys) {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(4, 120, 87);
+        doc.text(`Kunci: ${q.correctAnswer}`, 20, y);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(71, 85, 105);
+        const expLines = doc.splitTextToSize(`Pembahasan: ${q.explanation}`, maxWidth - 10);
+        y += 4.2;
+        doc.text(expLines, 20, y);
+        y += expLines.length * 4.1 + 2.5;
+      } else {
+        y += 1.2;
+      }
     }
   }
 
